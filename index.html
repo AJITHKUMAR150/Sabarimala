@@ -71,6 +71,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.88rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .nh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.nh h2{margin:0}.rb{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:10px 18px;font:600 .95rem Hind,sans-serif;cursor:pointer;min-height:44px}.rb[disabled]{opacity:.6}
 .news{list-style:none;margin:0;padding:0;display:grid;gap:10px}.news li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.news a{font-weight:600;text-decoration:none;color:var(--ink)}.news small{display:block;color:var(--muted);margin-top:4px}
+iframe.skiptranslate,.goog-te-banner-frame{display:none!important}body{top:0!important;position:static!important}.goog-tooltip{display:none!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -79,7 +80,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.88rem}
 <h1>Sabarimala pilgrim updates</h1>
 <p>Darshan timings, booking, dates and safety for the 2026–27 Mandala–Makaravilakku season.</p>
 <span class="stamp">Last checked 8 Dec 2026</span>
-<div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="ml">മലയാളം</button><button type="button" data-l="ta">தமிழ்</button><button type="button" data-l="te">తెలుగు</button></div>
+<div class="lang notranslate" translate="no" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="ml">മലയാളം</button><button type="button" data-l="ta">தமிழ்</button><button type="button" data-l="te">తెలుగు</button></div>
 </div></header>
 <nav aria-label="Sections"><div>
 <a href="#updates">Updates</a><a href="#timings">Timings</a><a href="#dates">Key dates</a><a href="#crowd">Crowd</a><a href="#booking">Booking</a><a href="#route">Route</a><a href="#maps">Maps</a><a href="#pack">Checklist</a><a href="#help">Emergency</a>
@@ -227,6 +228,22 @@ function crowd(c){var m={very:['Heavy rush reported','var(--warn)'],busy:['Rush 
 function load(){btn.disabled=true;btn.textContent='Refreshing\u2026';
 fetch('/.netlify/functions/news',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){show(d.items||[]);crowd(d.crowd);note.textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. Headlines come from news sites and are not official notices.'}).catch(function(){msg('Could not load news. Check your internet and tap Refresh.');crowd(null)}).then(function(){btn.disabled=false;btn.textContent='Refresh'})}
 btn.addEventListener('click',load);load();setInterval(load,600000);
+})();
+</script>
+<div id="gte" style="display:none"></div>
+<script>
+(function(){
+var L='en';try{L=localStorage.getItem('sab-lang')||'en'}catch(e){}
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){
+var l=b.getAttribute('data-l'),gone='expires=Thu, 01 Jan 1970 00:00:00 GMT';
+try{localStorage.setItem('sab-lang',l)}catch(e){}
+if(l==='en'){document.cookie='googtrans=;path=/;'+gone;document.cookie='googtrans=;path=/;domain='+location.hostname+';'+gone}
+else{document.cookie='googtrans=/en/'+l+';path=/'}
+setTimeout(function(){location.reload()},60)})});
+if(L==='ml'||L==='ta'||L==='te'){
+document.cookie='googtrans=/en/'+L+';path=/';
+window.googleTranslateElementInit=function(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'ml,ta,te',autoDisplay:false},'gte')};
+var s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';document.body.appendChild(s)}
 })();
 </script>
 </body>
