@@ -127,11 +127,11 @@ footer{margin-top:36px;color:var(--muted);font-size:.88rem}
 
 <section id="crowd"><h2>Crowd status</h2>
 <div class="crowd">
-<div class="card"><span><span class="dot" style="background:var(--warn)"></span>Nilakkal base camp</span><span class="lvl" style="color:var(--warn)">Very busy</span></div>
-<div class="card"><span><span class="dot" style="background:var(--warn)"></span>Pamba</span><span class="lvl" style="color:var(--warn)">Very busy</span></div>
-<div class="card"><span><span class="dot" style="background:var(--warn)"></span>Sannidhanam queue</span><span class="lvl" style="color:var(--warn)">Very busy</span></div>
+<div class="card"><span><span class="dot" id="d-nilakkal"></span>Nilakkal base camp</span><span class="lvl" id="l-nilakkal">Checking…</span></div>
+<div class="card"><span><span class="dot" id="d-pamba"></span>Pamba</span><span class="lvl" id="l-pamba">Checking…</span></div>
+<div class="card"><span><span class="dot" id="d-sannidhanam"></span>Sannidhanam queue</span><span class="lvl" id="l-sannidhanam">Checking…</span></div>
 </div>
-<p class="note">Based on news reports from 7 and 8 December, not a live sensor feed. Entry to Pamba and Sannidhanam is being held in batches, so expect waits of several hours. Expect the biggest crowds on weekends, 26–27 December and around 14 January.</p>
+<p class="note">Updated automatically from news headlines of the last 24 hours. This is an estimate from media reports, not a measurement, and no official live crowd count is available. Always follow police directions.</p>
 </section>
 
 <section id="booking"><h2>Booking your darshan</h2>
@@ -222,8 +222,10 @@ function ago(t){var m=Math.round((Date.now()-new Date(t))/60000);if(isNaN(m))ret
 function msg(t){list.textContent='';var e=document.createElement('li');e.textContent=t;list.appendChild(e)}
 function show(items){if(!items.length){msg('No news found right now.');return}list.textContent='';
 items.forEach(function(it){if(!/^https?:\/\//.test(it.url||''))return;var li=document.createElement('li'),a=document.createElement('a'),sm=document.createElement('small');a.href=it.url;a.target='_blank';a.rel='noopener';a.textContent=it.title;sm.textContent=[it.source,ago(it.publishedAt)].filter(Boolean).join(' \u2022 ');li.appendChild(a);li.appendChild(sm);list.appendChild(li)})}
+function crowd(c){var m={very:['Heavy rush reported','var(--warn)'],busy:['Rush reported','var(--accent)'],easing:['Easing reported','var(--ok)'],none:['No rush reports','var(--muted)']};
+['nilakkal','pamba','sannidhanam'].forEach(function(k){var x=c&&c[k]&&c[k].level;if(x==='none'&&c.overall&&c.overall.level!=='none'&&c.overall.level!=='easing')x='none';var r=m[x]||m.none,l=document.getElementById('l-'+k),d=document.getElementById('d-'+k);if(!l)return;l.textContent=c?r[0]:'Unavailable';l.style.color=r[1];d.style.background=r[1]})}
 function load(){btn.disabled=true;btn.textContent='Refreshing\u2026';
-fetch('/.netlify/functions/news',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){show(d.items||[]);note.textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. Headlines come from news sites and are not official notices.'}).catch(function(){msg('Could not load news. Check your internet and tap Refresh.')}).then(function(){btn.disabled=false;btn.textContent='Refresh'})}
+fetch('/.netlify/functions/news',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){show(d.items||[]);crowd(d.crowd);note.textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. Headlines come from news sites and are not official notices.'}).catch(function(){msg('Could not load news. Check your internet and tap Refresh.');crowd(null)}).then(function(){btn.disabled=false;btn.textContent='Refresh'})}
 btn.addEventListener('click',load);load();setInterval(load,600000);
 })();
 </script>
